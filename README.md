@@ -118,12 +118,14 @@ Advanced (optional): `GAI_AB_SKIP_SETUP=1`, `GAI_AB_SKIP_SDK_AUTO=1`, `GAI_AB_SK
 [6] Pick ZIP File
 [7] Install / Repair Dependencies     -> bash setup.sh --repair
 [8] Update Toolkit                     -> git pull --ff-only (toolkit only; safe)
+[9] Setup / Install                    -> bash setup.sh (full first-time setup; safe re-run)
 [0] Exit
 ```
 
 Follow each tool's prompts.
 
 - **`bash nova`** then choose a number. (`GAI_AB_SKIP_SETUP=1 bash nova` skips setup check.)
+- **[9] Setup / Install** runs the complete first-time installation and environment setup via existing `setup.sh`. If setup was already completed (and still verifies safely), you get a friendly message and can **Continue** or **Recheck** safely (verify-only, `setup.sh --quick`; nothing changes); if incomplete, the existing installation runs. Preserves SDK path, Gradle/Java config; nothing deleted; no secrets; errors shown clearly. Safe on fresh Termux and existing installs.
 - **[7]** re-verify + reinstall only missing; never removes SDKs/keys/keystores/user data.
 - **[8]** updates **this toolkit only** (`git pull --ff-only`, timestamped backup, refuses over local changes, no force-pull, never touches your projects/keys/SDK); `bash scripts/update_toolkit.sh`. Or `bash setup.sh --repair`.
 - With a valid SDK + `sdkmanager`, options 1, 2, 6 also non-fatally top-up **missing** project platform/Build Tools. Skip: `GAI_AB_SKIP_SDK_AUTO=1`.

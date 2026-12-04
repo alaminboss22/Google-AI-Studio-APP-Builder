@@ -15,6 +15,7 @@ RESET='\033[0m'
 
 GAI_AB_STATE_DIR="${GAI_AB_STATE_DIR:-$HOME/.google-ai-studio-app-builder}"
 GAI_AB_ENV_FILE="${GAI_AB_ENV_FILE:-$GAI_AB_STATE_DIR/env.sh}"
+GAI_AB_STATE_FILE="${GAI_AB_STATE_FILE:-$GAI_AB_STATE_DIR/setup.state}"
 
 # -----------------------------------------------------------------------------
 # Automatic first-time setup BEFORE the main menu.
@@ -50,6 +51,140 @@ if [[ -f "$GAI_AB_ENV_FILE" ]]; then
     . "$GAI_AB_ENV_FILE" 2>/dev/null || true
 fi
 
+# -----------------------------------------------------------------------------
+# Setup / Install menu integration.
+#   Delegates EVERYTHING to the existing setup controller "$SETUP_SCRIPT".
+#   No setup logic is duplicated here. Nothing is deleted, renamed, or
+#   overwritten; existing Android SDK path, Gradle/Java configuration, and
+#   environment state are preserved. No secrets are read or printed.
+#   Safe on a fresh Termux install and on an already-working install.
+# -----------------------------------------------------------------------------
+
+SETUP_SCRIPT="$PROJECT_DIR/setup.sh"
+
+load_generated_env_file() {
+    [[ -f "$GAI_AB_ENV_FILE" ]] || return 0
+    # shellcheck disable=SC1090
+    . "$GAI_AB_ENV_FILE" 2>/dev/null || true
+}
+
+# Setup previously ran to completion (persisted toolkit state; no secrets).
+setup_previously_completed() {
+    [[ -f "$GAI_AB_STATE_FILE" ]] || return 1
+    grep -Eq '^SETUP_COMPLETED=1[[:space:]]*$' "$GAI_AB_STATE_FILE" 2>/dev/null
+}
+
+# Run the EXISTING setup controller in full automatic mode (no duplication).
+run_existing_setup() {
+    local rc=0
+    bash "$SETUP_SCRIPT"
+    rc=$?
+    if [[ "$rc" -ne 0 ]]; then
+        echo
+        echo -e "${RED}[ERROR] Setup did not complete (exit code $rc).${RESET}"
+        echo "Nothing existing was deleted, renamed, or overwritten."
+        echo "What to do next:"
+        echo "  - Read the [ERROR] messages above (what failed / why / next)."
+        echo "  - Check network and free storage (termux-setup-storage)."
+        echo "  - Choose [9] Setup / Install again to resume safely, or run:"
+        echo "      bash \"$SETUP_SCRIPT\""
+        echo "      bash \"$SETUP_SCRIPT\" --repair"
+        echo
+        return 0    # stay in the menu; never crash the launcher
+    fi
+    # Setup regenerated env; reload it for later menu actions (ANDROID_HOME...).
+    load_generated_env_file
+    echo
+    echo -e "${GREEN}[OK] Setup finished. Environment reloaded.${RESET}"
+    return 0
+}
+
+# Safe recheck: verify only; nothing is changed.
+run_setup_recheck() {
+    local rc=0
+    bash "$SETUP_SCRIPT" --quick
+    rc=$?
+    if [[ "$rc" -ne 0 ]]; then
+        echo
+        echo -e "${YELLOW}[WARN] Environment recheck reported problems (exit code $rc).${RESET}"
+        echo "Nothing was changed."
+        echo "Choose [9] Setup / Install to run safe repair, or run:"
+        echo "  bash \"$SETUP_SCRIPT\"            # full setup / repair"
+        echo "  bash \"$SETUP_SCRIPT\" --repair   # reinstall only what is missing"
+        return 1
+    fi
+    echo
+    echo -e "${GREEN}[OK] Environment recheck passed.${RESET}"
+    return 0
+}
+
+# Main-menu [9] Setup / Install.
+setup_install_menu() {
+    echo
+    echo -e "${BLUE}====================================${RESET}"
+    echo -e "${WHITE}    SETUP / INSTALL${RESET}"
+    echo -e "${BLUE}====================================${RESET}"
+    echo
+    echo "Run the toolkit's complete first-time installation and"
+    echo "environment setup (uses existing setup.sh). Safe to re-run:"
+    echo "  - installs only what is missing (Termux packages, Java,"
+    echo "    Android SDK, Build Tools, Gradle wiring)"
+    echo "  - preserves existing Android SDK path + Gradle/Java config"
+    echo "  - verifies before reporting success; nothing is deleted"
+    echo
+
+    if [[ ! -f "$SETUP_SCRIPT" ]]; then
+        echo -e "${RED}[ERROR] Setup controller not found:${RESET}"
+        echo "  $SETUP_SCRIPT"
+        echo "Restore setup.sh (e.g. re-clone the toolkit); nothing was changed."
+        return 0
+    fi
+    if [[ ! -r "$SETUP_SCRIPT" ]]; then
+        echo -e "${RED}[ERROR] Setup controller is not readable:${RESET}"
+        echo "  $SETUP_SCRIPT"
+        return 0
+    fi
+
+    # ---------- already set up? -------------------------------------------
+    if setup_previously_completed; then
+        # Only claim "complete" if it still verifies safely right now.
+        if bash "$SETUP_SCRIPT" --quick --quiet >/dev/null 2>&1; then
+            echo -e "${GREEN}[OK] Setup is already completed.${RESET}"
+            echo "Your environment was verified; nothing was changed."
+            echo "  Android SDK path, Gradle + Java settings, and existing"
+            echo "  configuration are preserved."
+            echo
+            echo "  [Enter] Continue to main menu"
+            echo "  [r]     Recheck environment (safe; nothing is changed)"
+            echo
+            local setup_choice=""
+            read -rp "  Select option (Enter/r): " setup_choice || setup_choice=""
+            case "$setup_choice" in
+                r|R)
+                    echo
+                    echo "Rechecking environment (verify only; nothing will be changed)..."
+                    run_setup_recheck || true
+                    ;;
+                ""|c|C)
+                    echo "Continuing..."
+                    ;;
+                *)
+                    echo "Unknown choice; continuing."
+                    ;;
+            esac
+            return 0
+        fi
+        echo -e "${YELLOW}[WARN] Setup was completed before, but the environment${RESET}"
+        echo -e "${YELLOW}no longer passes verification. Running safe setup...${RESET}"
+        echo "Nothing existing will be deleted, renamed, or overwritten."
+        echo
+    fi
+
+    # ---------- not complete / not verifying -> existing installation ----
+    run_existing_setup
+    return 0
+}
+
 first_menu_iteration=1
 while true; do
     # Don't wipe the just-finished setup output on the first menu; clear after.
@@ -80,6 +215,7 @@ while true; do
     echo "  [6] Pick ZIP File"
     echo "  [7] Install / Repair Dependencies"
     echo "  [8] Update Toolkit"
+    echo "  [9] Setup / Install"
     echo "  [0] Exit"
     echo
     echo -e "${CYAN}====================================${RESET}"
@@ -95,6 +231,7 @@ while true; do
         6) bash tools/pick-zip.sh ;;
         7) bash "$PROJECT_DIR/setup.sh" --repair ;;
         8) bash "$PROJECT_DIR/scripts/update_toolkit.sh" ;;
+        9) setup_install_menu ;;
         0)
             echo "Goodbye!"
             exit 0
