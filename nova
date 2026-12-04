@@ -36,6 +36,7 @@ while true; do
     echo "  [3] Sign APK"
     echo "  [4] Verify APK Signature"
     echo "  [5] Check Build Environment"
+    echo "  [6] Pick ZIP File"
     echo "  [0] Exit"
     echo
     echo -e "${CYAN}====================================${RESET}"
@@ -48,6 +49,7 @@ while true; do
         3) bash tools/sign-apk.sh ;;
         4) bash tools/verify-apk.sh ;;
         5) bash tools/check-environment.sh ;;
+        6) bash tools/pick-zip.sh ;;
         0)
             echo "Goodbye!"
             exit 0

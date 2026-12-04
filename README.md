@@ -29,6 +29,8 @@ with or endorsed by Google.
 - Sign APK with your own keystore
 - Verify APK signature and certificate
 - Check build environment
+- Pick a ZIP file with the Android file picker (Termux:API) or a local list,
+  then safely extract it and build a Debug APK
 - Branded terminal menu
 - Optional Termux command shortcut
 - Copy generated files to Downloads
@@ -39,6 +41,7 @@ with or endorsed by Google.
 - Bash, Java JDK and Git
 - Android SDK and Build Tools
 - Gradle or an Android project's Gradle Wrapper
+- Termux:API (optional, for the native Android file picker in option 6)
 
 ## Installation
 
@@ -63,9 +66,24 @@ Optional shortcut:
 3. Sign APK
 4. Verify APK Signature
 5. Check Build Environment
+6. Pick ZIP File
 0. Exit
 
 Follow the prompts shown by each tool.
+
+Option 6 opens the Android system file picker when Termux:API is
+installed. Without it, the tool lists ZIP files found in shared
+Downloads instead. You can then choose to build a Debug APK. The
+ZIP is validated and extracted into a fresh directory under
+`$HOME/.google-ai-studio-app-builder/workspaces`; the original ZIP
+is never modified. Extraction rejects path traversal, absolute
+paths, symlinks and encrypted entries. The Gradle project root is
+detected automatically (including a single nested root folder), and
+the build is delegated to the existing `tools/build-apk.sh`. A wrapper
+is only accepted when `gradlew`, `gradle-wrapper.jar` and
+`gradle-wrapper.properties` are all present. The final APK path and
+build result are printed. Choosing "N" at the build prompt keeps the
+original pick-only behavior.
 
 ## Security
 
