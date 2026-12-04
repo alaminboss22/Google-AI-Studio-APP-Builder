@@ -20,18 +20,32 @@ echo "--- Preparing toolkit ---"
 
 chmod +x "$PROJECT_DIR/nova" || exit 1
 
+# Automatic first-time setup controller
+if [[ -f "$PROJECT_DIR/setup.sh" ]]; then
+    chmod +x "$PROJECT_DIR/setup.sh" || exit 1
+fi
+
 for script in "$PROJECT_DIR"/tools/*.sh; do
     [[ -f "$script" ]] || continue
     chmod +x "$script" || exit 1
 done
 
-echo "PASS: Launcher and tools are executable."
+# Modular setup system
+for script in "$PROJECT_DIR"/scripts/*.sh "$PROJECT_DIR"/scripts/lib/*.sh; do
+    [[ -f "$script" ]] || continue
+    chmod +x "$script" || exit 1
+done
+
+echo "PASS: Launcher, tools, and setup scripts are executable."
 echo
 echo "Project location:"
 echo "$PROJECT_DIR"
 echo
 echo "You can start the toolkit with:"
-echo "  bash \"$PROJECT_DIR/nova\""
+echo "  bash \"$PROJECT_DIR/nova\"      # launcher runs automatic setup first"
+echo
+echo "Or run automatic setup on its own:"
+echo "  bash \"$PROJECT_DIR/setup.sh\"   # detect + install everything + verify"
 echo
 
 read -rp "Create a Termux command shortcut? [y/N]: " answer

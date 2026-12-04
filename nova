@@ -10,10 +10,51 @@ BLUE='\033[1;34m'
 YELLOW='\033[1;33m'
 GREEN='\033[1;32m'
 WHITE='\033[1;37m'
+RED='\033[1;31m'
 RESET='\033[0m'
 
+GAI_AB_STATE_DIR="${GAI_AB_STATE_DIR:-$HOME/.google-ai-studio-app-builder}"
+GAI_AB_ENV_FILE="${GAI_AB_ENV_FILE:-$GAI_AB_STATE_DIR/env.sh}"
+
+# -----------------------------------------------------------------------------
+# Automatic first-time setup BEFORE the main menu.
+#   - First launch: full automatic setup (Termux deps + Android SDK + verify).
+#   - Later launches: quick environment check; menu shows immediately if ready.
+#   - Interrupted/incomplete setup is resumed/repaired automatically.
+# Escape hatch for advanced users / tests: GAI_AB_SKIP_SETUP=1
+# -----------------------------------------------------------------------------
+if [[ "${GAI_AB_SKIP_SETUP:-0}" == "1" ]]; then
+    echo -e "${YELLOW}[WARN] Setup check skipped (GAI_AB_SKIP_SETUP=1).${RESET}"
+else
+    if ! bash "$PROJECT_DIR/setup.sh" --auto; then
+        echo
+        echo -e "${RED}====================================${RESET}"
+        echo -e "${RED}  SETUP DID NOT COMPLETE${RESET}"
+        echo -e "${RED}====================================${RESET}"
+        echo "First-time setup must finish before the main menu can open."
+        echo
+        echo "What to do next:"
+        echo "  - Read the [ERROR] messages above (what failed / why / next step)."
+        echo "  - Check network and free storage (termux-setup-storage)."
+        echo "  - Re-run to resume safely:  bash \"$PROJECT_DIR/setup.sh\""
+        echo "  - Or repair:                 bash \"$PROJECT_DIR/setup.sh\" --repair"
+        echo
+        echo "Nothing existing was deleted, renamed, or overwritten."
+        exit 1
+    fi
+fi
+
+# Load generated SDK/JAVA env (no secrets). Safe if absent.
+if [[ -f "$GAI_AB_ENV_FILE" ]]; then
+    # shellcheck disable=SC1090
+    . "$GAI_AB_ENV_FILE" 2>/dev/null || true
+fi
+
+first_menu_iteration=1
 while true; do
-    clear
+    # Don't wipe the just-finished setup output on the first menu; clear after.
+    if [[ "$first_menu_iteration" != "1" ]]; then clear; fi
+    first_menu_iteration=0
 
     echo -e "${CYAN}"
     echo "  ██████╗  █████╗ "
@@ -37,6 +78,8 @@ while true; do
     echo "  [4] Verify APK Signature"
     echo "  [5] Check Build Environment"
     echo "  [6] Pick ZIP File"
+    echo "  [7] Install / Repair Dependencies"
+    echo "  [8] Update Toolkit"
     echo "  [0] Exit"
     echo
     echo -e "${CYAN}====================================${RESET}"
@@ -50,6 +93,8 @@ while true; do
         4) bash tools/verify-apk.sh ;;
         5) bash tools/check-environment.sh ;;
         6) bash tools/pick-zip.sh ;;
+        7) bash "$PROJECT_DIR/setup.sh" --repair ;;
+        8) bash "$PROJECT_DIR/scripts/update_toolkit.sh" ;;
         0)
             echo "Goodbye!"
             exit 0

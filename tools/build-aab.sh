@@ -67,6 +67,26 @@ else
     echo -e "${YELLOW}[WARNING] Android SDK not found: $SDK_PATH${RESET}"
 fi
 
+# --- Optional Android SDK top-up for the actual project (non-fatal) --------
+# Installs any missing platform/build-tools required by THIS project when a
+# valid SDK + sdkmanager already exist. Never creates/downloads a base SDK
+# here, never modifies the project, never blocks the build. Skippable.
+TOOLKIT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+GAI_AB_ENV_FILE="${GAI_AB_ENV_FILE:-$HOME/.google-ai-studio-app-builder/env.sh}"
+if [ "${GAI_AB_SKIP_SDK_AUTO:-0}" != "1" ] && [ -f "$TOOLKIT_ROOT/scripts/setup_android_sdk.sh" ]; then
+    bash "$TOOLKIT_ROOT/scripts/setup_android_sdk.sh" \
+        --project "$PROJECT_PATH" --if-sdk-present --quiet \
+        || echo -e "${YELLOW}[WARN] Android SDK top-up skipped; continuing.${RESET}"
+    if [ -f "$GAI_AB_ENV_FILE" ]; then . "$GAI_AB_ENV_FILE" 2>/dev/null || true; fi
+fi
+
+# Re-resolve SDK after any top-up.
+SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk-staging}}"
+if [ -d "$SDK_PATH" ]; then
+    export ANDROID_HOME="$SDK_PATH"
+    export ANDROID_SDK_ROOT="$SDK_PATH"
+fi
+
 echo
 echo "--- Build Release AAB ---"
 echo "Gradle task: bundleRelease"

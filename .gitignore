@@ -26,3 +26,10 @@ Thumbs.db
 # Temporary files
 *.log
 *.tmp
+
+# Timestamped backups created before modifying existing files
+*.bak.*
+*.bak
+
+# Local setup state is per-user, not committed
+.google-ai-studio-app-builder/

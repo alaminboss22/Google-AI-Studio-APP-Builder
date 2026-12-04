@@ -356,9 +356,21 @@ assert_contains "$H/output.log" "Incomplete Gradle wrapper" "bare gradlew: incom
 assert_contains "$H/output.log" "No Gradle project was found in the ZIP" "bare gradlew: rejected as project"
 
 # Case 7: settings.gradle present but no Gradle available.
+# Sandboxed PATH (no system Gradle on it) so "no Gradle available" holds even
+# when the host has Gradle installed. Nothing real is removed or modified.
 H="$(new_home missing_wrapper)"
 cp "$FIXTURES/nowrapper.zip" "$H/storage/downloads/"
-run_tool "$H" "$CANCEL_BIN" '\n1\ny\n\n' bash "$PICK_ZIP"
+NOGRADLE_BIN="$SANDBOX/bin-nogradle"
+mkdir -p "$NOGRADLE_BIN"
+REAL_BIN_DIR="${PREFIX:-/data/data/com.termux/files/usr}/bin"
+for t in "$REAL_BIN_DIR"/*; do
+    tname="$(basename "$t")"
+    [ "$tname" = "gradle" ] && continue
+    ln -s "$t" "$NOGRADLE_BIN/$tname" 2>/dev/null || true
+done
+printf '%b' '\n1\ny\n\n' | env HOME="$H" PATH="$CANCEL_BIN:$NOGRADLE_BIN" bash "$PICK_ZIP" \
+    > "$H/output.log" 2>&1
+printf '%s\n' "${PIPESTATUS[1]}" > "$H/status"
 assert_status "$H" 1 "missing wrapper: exit status"
 assert_contains "$H/output.log" "Missing or invalid build dependency" "missing wrapper: clear error"
 
@@ -420,9 +432,12 @@ else
 fi
 
 # Case 14: launcher menu integration (option 6 -> pick ZIP -> back -> exit).
+# This test targets MENU behavior; automatic first-time setup is skipped
+# (GAI_AB_SKIP_SETUP=1) so no real pkg installs / SDK downloads occur in the
+# sandbox. Menu launch after successful setup is covered in tests/test-setup.sh.
 H="$(new_home launcher_menu)"
 cp "$FIXTURES/valid.zip" "$H/storage/downloads/"
-run_tool "$H" "$CANCEL_BIN" '6\n\n1\nn\n\n\n0\n' bash "$NOVA"
+GAI_AB_SKIP_SETUP=1 run_tool "$H" "$CANCEL_BIN" '6\n\n1\nn\n\n\n0\n' bash "$NOVA"
 assert_status "$H" 0 "launcher menu: exit status"
 assert_contains "$H/output.log" "[6] Pick ZIP File" "launcher menu: option present"
 assert_contains "$H/output.log" "No build requested" "launcher menu: tool launched"
