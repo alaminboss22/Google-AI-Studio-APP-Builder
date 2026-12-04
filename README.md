@@ -14,45 +14,34 @@ Build • Sign • Verify
 
 ---
 
-## About
+## 1. About
 
-An independent Termux-based command-line toolkit for Android
-application build and signing tasks.
+An independent Termux-based command-line toolkit for Android app **build** and **signing** tasks.
 
-This is not an official Google product and is not affiliated
-with or endorsed by Google.
-
-It is **beginner-friendly for a freshly installed Termux**: a single
-command automatically detects and installs everything required, downloads
-and configures the Android SDK, verifies the build environment, and then
-opens the main menu. Nothing you already have is removed, renamed, or
-overwritten, and no user Android project or signing key is ever touched.
-
-## Features
-
-- **Automatic first-time setup** (`setup.sh`) before the main menu
-- Build Android Debug APK
-- Build Android Release AAB
-- Sign APK with your own keystore (passwords entered by `apksigner`, never stored)
-- Verify APK signature and certificate
-- Check build environment (menu option 5)
-- Pick a ZIP file with the Android file picker (Termux:API) or a local list,
-  then safely extract it and build a Debug APK
-- **Install / Repair Dependencies** (menu option 7)
-- **Update Toolkit** (menu option 8)
-- Auto-detect + install required Termux packages (only what's missing)
-- Auto-detect + reuse an existing Android SDK; download only missing components
-- Install the Android platform + Build Tools versions **required by your project**
-- Branded terminal menu
-- Optional Termux command shortcut
-- Copy generated files to Downloads
-- Idempotent + resumable setup; safe repeated runs
+- This is **not** an official Google product. Not affiliated with or endorsed by Google.
+- Beginner-friendly for **freshly installed Termux**: one command installs what's missing, sets up Android SDK, verifies the build environment, then opens the menu.
+- **Safe:** never deletes/renames/overwrites your files; never touches user Android projects, signing keys, keystores, or existing Android SDKs; no secrets read or shown; timestamped backups before changing any file; no destructive cleanup.
+- **Project name:** Google AI Studio APP Builder · **GitHub:** `https://github.com/alaminboss22/Google-AI-Studio-APP-Builder`
 
 ---
 
-## Fresh Termux installation
+## 2. Features
 
-On a brand-new Termux, copy and paste:
+- Automatic first-time setup (`setup.sh`) before the menu
+- Build Android **Debug APK** (`assembleDebug`)
+- Build Android **Release AAB** (`bundleRelease`)
+- **Sign APK** with your own keystore (`apksigner`; passwords entered at prompt; never stored)
+- **Verify APK signature** + certificate
+- **Check build environment**
+- **Pick ZIP File** (Android picker or local list) → safe extract → optional Debug APK
+- **Install / Repair Dependencies** + **Update Toolkit**
+- Auto-install only missing Termux packages; auto-detect + reuse Android SDK; install only missing SDK parts; versions taken from your project
+- Idempotent + resumable setup; safe repeated runs
+- Branded menu; optional `google-ai-studio-app-builder` shortcut; outputs copied to Downloads
+
+---
+
+## 3. Install on Fresh Termux
 
 ```sh
 pkg update
@@ -62,246 +51,164 @@ cd Google-AI-Studio-APP-Builder
 bash setup.sh
 ```
 
-That's the whole setup. `bash setup.sh` automatically:
+That's it. No manual Java / Android SDK / Build Tools / Git / Python install needed.
 
-1. checks you're on Termux and checks **network** + **free storage**;
-2. installs only the **missing** required packages
-   (OpenJDK 17, Git, Python, curl/wget, unzip, zip, coreutils, findutils,
-   grep, sed, gawk, tar, ca-certificates, Gradle, `aapt2`, `apksigner`, `d8`, …)
-   using Termux-compatible `pkg` commands — already-installed packages are skipped;
-3. **detects an existing Android SDK** (`ANDROID_HOME`, `ANDROID_SDK_ROOT`,
-   `$HOME/android-sdk-staging`, `$HOME/android-sdk`, `$HOME/Android/Sdk`, …)
-   and **reuses it**; otherwise downloads Android SDK **Command-line Tools**
-   to `$HOME/android-sdk-staging`;
-4. installs only **missing** SDK components: `platform-tools`, an Android
-   platform, and Build Tools — choosing versions **required by your actual
-   project** (`compileSdk`, `buildToolsVersion`) rather than blindly the newest;
-5. **accepts Android SDK licenses transparently** (non-interactive; no secrets);
-6. configures SDK paths for Gradle (`ANDROID_HOME`, `ANDROID_SDK_ROOT`,
-   `JAVA_HOME`, PATH; and Termux-native `aapt2` via
-   `android.aapt2FromMavenOverride` in `~/.gradle/gradle.properties`,
-   appended guarded with a timestamped backup);
-7. **verifies** Java, javac, keytool, JAVA_HOME, required utilities, SDK root,
-   platform-tools, sdkmanager, Build Tools, Android platform, `android.jar`,
-   `aapt2`, `apksigner`, Gradle, and free storage;
-8. prints `[OK] Setup completed successfully.` **only if verification passes**.
-
-### Required storage permission
-
-Termux needs shared-storage access to read ZIPs from Downloads and to copy
-built APK/AAB files to Downloads. Run once:
+**Required storage permission** (once; for Downloads + shared storage):
 
 ```sh
 termux-setup-storage
 ```
 
-and allow access in the Android popup. Everything works without it; output
-files then stay inside the project/`$HOME`. Free space (a few GB) is required
-for the Android SDK and Gradle.
+Tap **Allow**. Works without it; files then stay in `$HOME`. Needs a few GB free.
 
 ---
 
-## One-command setup
+## 4. Setup and Launch
 
 ```sh
-bash setup.sh
+bash setup.sh        # one-command automatic setup
+bash nova            # launch menu (runs setup check first)
 ```
 
-## Launch the toolkit
+- `bash setup.sh` auto: checks Termux + network + free storage; installs **only missing** packages (OpenJDK 17, Git, Python, curl/wget, unzip, zip, coreutils, findutils, grep, sed, gawk, tar, ca-certificates, Gradle, `aapt2`, `apksigner`, `d8`, …); reuses existing SDK (`ANDROID_HOME`, `ANDROID_SDK_ROOT`, `$HOME/android-sdk-staging`, `$HOME/android-sdk`, `$HOME/Android/Sdk`); else downloads Android SDK Command-line Tools; installs missing `platform-tools`, platform, Build Tools (`compileSdk`/`buildToolsVersion` from your project, not newest); accepts SDK licenses transparently; sets `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `JAVA_HOME`, PATH + `android.aapt2FromMavenOverride`; verifies; prints `[OK] Setup completed successfully.` **only if verification passes**.
+- First launch: full setup before menu. Later launches: quick check + menu. Interrupted setup resumes/repairs. **Menu `[7]` / `bash setup.sh --repair`** reinstalls only what's missing.
+- `install.sh` optionally adds a shortcut:
 
 ```sh
-bash nova
+bash install.sh
+google-ai-studio-app-builder      # if shortcut created
 ```
 
-or `bash install.sh` first to add an optional `google-ai-studio-app-builder`
-shortcut, then run `google-ai-studio-app-builder`.
-
-**The launcher runs setup automatically.** On first launch it completes full
-automatic setup before showing the menu. On later launches it performs a quick
-environment check and shows the menu immediately if everything is ready.
-First-time setup **must** complete before the main menu opens. Setup is
-resumable/repaired automatically after an interrupted run.
-
-Advanced: `GAI_AB_SKIP_SETUP=1 bash nova` skips the launcher's setup check
-(and `GAI_AB_SKIP_SDK_AUTO=1` disables per-project SDK top-up during builds).
-
----
-
-## Menu
-
-1. Build APK
-2. Build AAB
-3. Sign APK
-4. Verify APK Signature
-5. Check Build Environment
-6. Pick ZIP File
-7. Install / Repair Dependencies
-8. Update Toolkit
-0. Exit
-
-Follow the prompts shown by each tool.
-
-- **[7] Install / Repair Dependencies** re-runs `bash setup.sh --repair`:
-  re-verifies everything and reinstalls **only** what is missing; never
-  removes existing SDKs, keys, keystores, or user data.
-- **[8] Update Toolkit** safely updates **this toolkit only** with
-  `git pull --ff-only`; refuses over local changes; never touches your
-  Android projects, keys, or SDK; then re-checks setup.
-
-Option 6 opens the Android system file picker when Termux:API
-is installed. Without it, the tool lists ZIP files found in shared
-Downloads instead. You can then choose to build a Debug APK. The
-ZIP is validated and extracted into a fresh directory under
-`$HOME/.google-ai-studio-app-builder/workspaces`; the original ZIP
-is never modified. Extraction rejects path traversal, absolute
-paths, symlinks and encrypted entries. The Gradle project root is
-detected automatically (including a single nested root folder), and
-the build is delegated to the existing `tools/build-apk.sh`. A wrapper
-is only accepted when `gradlew`, `gradle-wrapper.jar` and
-`gradle-wrapper.properties` are all present. The final APK path and
-build result are printed. Choosing "N" at the build prompt keeps the
-original pick-only behavior.
-
-When a valid SDK + `sdkmanager` are present, options 1, 2 and 6 also
-non-fatally top-up any **missing** Android platform/Build Tools required by
-the chosen project. Skippable with `GAI_AB_SKIP_SDK_AUTO=1`.
-
----
-
-## Automatic dependency installation details
-
-- Package manager: Termux `pkg` (falls back to `apt-get`); `pkg update`
-  retried; clear mirror-error guidance (`termux-change-repo`).
-- **Only missing** packages are installed; already-installed valid packages
-  are skipped (`dpkg` + command checks). Nothing is reinstalled or removed.
-- Android SDK **Command-line Tools** are downloaded with progress, retried,
-  checked for connectivity and free space, and extracted **without
-  overwriting** any existing files; missing SDK components only are installed.
-- SDK location precedence: `ANDROID_HOME` → `ANDROID_SDK_ROOT` → existing
-  valid `$HOME/android-sdk-staging` / `$HOME/android-sdk` / `$HOME/Android/Sdk`
-  → `$HOME/android-sdk-staging` (created + populated if none).
-- Versions: pinned fallbacks (not newest); project `compileSdk` /
-  `compileSdkVersion` / `buildToolsVersion` override. Env overrides:
-  `GAI_AB_ANDROID_PLATFORM`, `GAI_AB_BUILD_TOOLS_VERSION`,
-  `ANDROID_CMDLINE_TOOLS_VERSION`, `ANDROID_CMDLINE_TOOLS_URL`.
-- Generated (no-secret) `$HOME/.google-ai-studio-app-builder/env.sh` sets
-  `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `JAVA_HOME`, PATH; sourced by the
-  launcher. Setup state: `$HOME/.google-ai-studio-app-builder/setup.state`.
-- **Idempotent**: safe to run `bash setup.sh` any number of times.
-- **Resumable**: incomplete previous setup is detected and resumed/repaired.
-- Storage checked before large downloads; network checked; each installation
-  verified; retry instructions printed; **success is never claimed if
-  verification fails**.
-
-### Advanced setup flags
+### Setup commands
 
 ```sh
-bash setup.sh                 # full automatic setup / repair incomplete
-bash setup.sh --auto          # quick check first; full setup if not ready
-bash setup.sh --repair        # re-verify; reinstall only what's missing
-bash setup.sh --quick         # verify only; change nothing
-bash setup.sh --check-only    # detect only; change nothing
-bash setup.sh --project DIR   # also satisfy an Android project's SDK needs
+bash setup.sh                 # full setup / repair incomplete
+bash setup.sh --auto          # quick check; full if not ready
+bash setup.sh --repair        # re-verify; reinstall only missing
+bash setup.sh --quick         # verify only; no changes
+bash setup.sh --check-only    # detect only; no changes
+bash setup.sh --project DIR   # also satisfy a project's SDK needs
 bash setup.sh --non-interactive
+bash setup.sh --no-pkg        # skip Termux package install
+bash setup.sh --no-sdk        # skip Android SDK setup
 ```
 
 Modular scripts (usable directly):
 
 ```sh
-bash scripts/check_environment.sh          # detect installed dependencies
-bash scripts/install_dependencies.sh       # install missing Termux packages
-bash scripts/setup_android_sdk.sh          # download + configure Android SDK
-bash scripts/verify_environment.sh         # verify complete build environment
-bash scripts/update_toolkit.sh             # safe toolkit update
+bash scripts/check_environment.sh
+bash scripts/install_dependencies.sh
+bash scripts/setup_android_sdk.sh
+bash scripts/verify_environment.sh
+bash scripts/update_toolkit.sh
 ```
 
----
-
-## Security
-
-- Never commit private JKS or keystore files.
-- Never publish signing passwords or API keys.
-- **Setup never reads, writes, logs, copies, or transmits** passwords,
-  keystore credentials, API keys, or private signing information.
-- Signing passwords are entered interactively by `apksigner`; they are not
-  stored. Signed APKs are verified.
-- Use your own Android project and signing credentials.
-- Review Firebase and API configuration before publishing.
-- Keep private signing keys securely backed up.
-- **Nothing is deleted, renamed, or overwritten**; generated files are new.
-  **Timestamped backups** (`<file>.bak.YYYYMMDD-HHMMSS`) are created before
-  modifying any existing file (e.g. `~/.gradle/gradle.properties`,
-  `~/.bashrc`, toolkit files). Backups + state live under
-  `$HOME/.google-ai-studio-app-builder/`. No destructive cleanup is run.
+Advanced (optional): `GAI_AB_SKIP_SETUP=1`, `GAI_AB_SKIP_SDK_AUTO=1`, `GAI_AB_SKIP_PKG=1`, `GAI_AB_SKIP_SDK=1`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `GAI_AB_ANDROID_PLATFORM`, `GAI_AB_BUILD_TOOLS_VERSION`, `ANDROID_CMDLINE_TOOLS_VERSION`. State (no secrets): `$HOME/.google-ai-studio-app-builder/`. `pkg` (Termux); already-installed packages skipped; mirror retry; `termux-change-repo`; `pkg update`.
 
 ---
 
-## Troubleshooting
+## 5. Menu Options
 
-Run `bash setup.sh` again — it safely resumes/repairs. Or menu **[7]**.
-Detailed logs print `[ERROR] What failed / Why / Next`.
-
-**Common errors**
-
-- `No network connectivity` → check Wi-Fi/mobile data; `pkg update`; retry.
-  If everything is already installed, `bash setup.sh --quick`.
-- `Package mirror failed` / `pkg install` errors → `pkg update`, or
-  `termux-change-repo` to pick a working mirror, then `bash setup.sh`.
-  Nothing was removed. See `$PREFIX/etc/apt/sources.list`.
-- `Not enough free storage` → free space; `df -h`; `termux-setup-storage`;
-  then `bash setup.sh`.
-- `Java ... not working` / wrong version → `pkg install openjdk-17`; ensure
-  `JAVA_HOME` points to a JDK 17+; `bash setup.sh --repair`.
-- `Android SDK root not found` → `bash setup.sh` downloads it; or set
-  `ANDROID_HOME=/path/to/sdk` / `ANDROID_SDK_ROOT=...`.
-- `Build Tools` / `platform` missing → `bash setup.sh --repair` (installs
-  only the missing `build-tools;X` / `platforms;android-N`; project
-  `compileSdk`/`buildToolsVersion` honored).
-- `sdkmanager` missing → `bash setup.sh` adds Android SDK Command-line
-  Tools to the SDK (nothing existing is overwritten).
-- `aapt2` not working → `pkg install aapt2`; `bash setup.sh`; Termux
-  `android.aapt2FromMavenOverride` is configured automatically.
-- `apksigner` not found → `pkg install apksigner`; `bash setup.sh`.
-- SDK licenses → accepted transparently; review in `<sdk>/licenses`.
-- `gradle` not found → `pkg install gradle`; or rely on your project's
-  `gradlew`; `bash setup.sh` installs Gradle.
-- ZIP-to-APK issues → see menu option 6 notes above; original ZIP is
-  always preserved.
-- `git pull` update failed (option 8) → commit/stash local toolkit changes;
-  no force-pull is performed.
-
-**Update or repair**
-
-```sh
-bash setup.sh --repair        # repair missing dependencies (safe)
-bash setup.sh                 # re-run full setup
-# menu option [7]
-bash scripts/update_toolkit.sh  # or menu option [8]
+```
+[1] Build APK
+[2] Build AAB
+[3] Sign APK
+[4] Verify APK Signature
+[5] Check Build Environment
+[6] Pick ZIP File
+[7] Install / Repair Dependencies     -> bash setup.sh --repair
+[8] Update Toolkit                     -> git pull --ff-only (toolkit only; safe)
+[0] Exit
 ```
 
+Follow each tool's prompts.
+
+- **`bash nova`** then choose a number. (`GAI_AB_SKIP_SETUP=1 bash nova` skips setup check.)
+- **[7]** re-verify + reinstall only missing; never removes SDKs/keys/keystores/user data.
+- **[8]** updates **this toolkit only** (`git pull --ff-only`, timestamped backup, refuses over local changes, no force-pull, never touches your projects/keys/SDK); `bash scripts/update_toolkit.sh`. Or `bash setup.sh --repair`.
+- With a valid SDK + `sdkmanager`, options 1, 2, 6 also non-fatally top-up **missing** project platform/Build Tools. Skip: `GAI_AB_SKIP_SDK_AUTO=1`.
+
 ---
 
-## Testing Status
+## 6. Build APK / AAB
 
-`bash -n` syntax checks pass. Regression suites (sandboxed; no real
-installs, no network, no signing material, nothing removed):
+- **[1] Build APK:** choose your Android Gradle project; uses `gradlew assembleDebug` (or system `gradle`); **no source files edited**; prints Debug APK path; copies to Downloads. Debug APK not source-modified.
+- **[2] Build AAB:** `gradlew bundleRelease` (or system `gradle`); prints AAB path; copies to Downloads. **Release/AAB signing depends on your project's Gradle config; this tool does not request or store signing passwords.**
+- **Gradle:** project `gradlew` preferred; valid wrapper needs `gradlew` + `gradle/wrapper/gradle-wrapper.jar` + `gradle/wrapper/gradle-wrapper.properties`; else system `gradle`. `ANDROID_HOME`/`ANDROID_SDK_ROOT` set. `JAVA_HOME` set. Termux `aapt2` + `android.aapt2FromMavenOverride`.
+- Downloads folder: `$HOME/storage/downloads` or `$HOME/storage/shared/Download` (`termux-setup-storage`).
+- **APK/AAB building is not fully re-verified end-to-end on many real apps; see §10.** (No real APK/AAB claimed.)
+
+### Signing (menu 3/4)
+
+- **[3] Sign APK:** your keystore + alias; `apksigner sign`; **passwords prompted by `apksigner`, never stored/shown**; original APK not modified; output to Downloads; then `apksigner verify`.
+- **[4] Verify APK Signature:** `apksigner verify --verbose --print-certs`. 
+
+---
+
+## 7. ZIP to APK
+
+**[6] Pick ZIP File** (`tools/pick-zip.sh`):
+
+1. (Recommended) `termux-setup-storage` + grant access. Needs `python3`.
+2. **Android picker** if **Termux:API** installed (`termux-storage-get`); choose `.zip`. Else **local list** from shared Downloads; choose number; `0` cancel. Original ZIP validated + **never modified**.
+3. Choose `Build a Debug APK ... ? [y/N]`. **`N`** = pick-only. **`y`** = safe extract to a **fresh** `$HOME/.google-ai-studio-app-builder/workspaces/<timestamp>` (never overwrite) + build.
+4. **Safe extraction:** rejects path traversal, absolute paths, symlinks, encrypted entries, duplicates; size limits; no escape; nothing written on failure; **original ZIP preserved**.
+5. **Gradle root auto-detected** (`settings.gradle`/`settings.gradle.kts`, or valid wrapper; single nested root); Android app module check; **valid wrapper** (`gradlew`+jar+properties) or system `gradle`; delegates to `tools/build-apk.sh`; prints `APK path:`; **build failure not claimed as success**.
+
+---
+
+## 8. Security
+
+- Never commit private `.jks`/`.keystore`; never publish signing passwords or API keys.
+- **Setup never reads/writes/logs/copies/transmits** passwords, keystore credentials, API keys, or private signing info.
+- Signing passwords entered interactively by `apksigner`; **not stored**; signed APKs verified.
+- Use your own Android project + credentials; review Firebase/API config before publishing; keep keys backed up.
+- **Nothing deleted/renamed/overwritten**; generated files new; **timestamped backups** (`*.bak.YYYYMMDD-HHMMSS`) before modifying any existing file; state under `$HOME/.google-ai-studio-app-builder/`; no destructive cleanup; no `rm -rf`.
+- `.gitignore` blocks keystores/secrets/backups. Android SDK licenses accepted transparently; no secrets; review `<sdk>/licenses`. Not an official Google product.
+
+---
+
+## 9. Troubleshooting
+
+Re-run `bash setup.sh` (safe resume/repair) or menu **[7]**. Errors print `[ERROR] What failed / Why / Next`.
+
+- **No network** → check Wi-Fi/data; `pkg update`; retry. If all installed: `bash setup.sh --quick`.
+- **Mirror/`pkg install` failed** → `pkg update`, or `termux-change-repo`; `bash setup.sh`; nothing removed; `$PREFIX/etc/apt/sources.list`.
+- **Not enough storage** → free space; `df -h`; `termux-setup-storage`; `bash setup.sh`.
+- **Java** → `pkg install openjdk-17`; `JAVA_HOME`=JDK 17+; `bash setup.sh --repair`.
+- **SDK not found** → `bash setup.sh`; or `ANDROID_HOME=...`/`ANDROID_SDK_ROOT=...`.
+- **Build Tools/platform missing** → `bash setup.sh --repair`; `build-tools;X`/`platforms;android-N`; project versions honored.
+- **`sdkmanager` missing** → `bash setup.sh` adds Command-line Tools; nothing overwritten.
+- **`aapt2`** → `pkg install aapt2`; `bash setup.sh`; `android.aapt2FromMavenOverride`.
+- **`apksigner`** → `pkg install apksigner`; `bash setup.sh`.
+- **Gradle** → `pkg install gradle`; or project `gradlew`; `bash setup.sh`.
+- **ZIP-to-APK** → §7; `python3`; `termux-setup-storage`; original ZIP preserved.
+- **Update `git pull` failed** → commit/stash toolkit changes; no force-pull.
+
+**Update / repair:** `bash setup.sh --repair` · `bash setup.sh` · menu `[7]` · `bash scripts/update_toolkit.sh` / `[8]`. `bash -n <script>` syntax.
+
+---
+
+## 10. Tests and Limitations
+
+- `bash -n` syntax checks pass.
+- Sandboxed regression suites (no real installs, no network, no signing material, nothing removed):
 
 ```sh
 bash tests/test-pick-zip.sh   # ZIP workflow (48 checks)
 bash tests/test-setup.sh      # automatic setup system (45 checks)
 ```
 
-Existing APK/AAB workflow compatibility is preserved. Full end-to-end
-testing with many real Android projects is still in progress.
+- `tests/test-pick-zip.sh`: safe extraction + Gradle-root + **stub `gradlew`**; no real APK/signing. `tests/test-setup.sh`: sandboxed; stub `pkg`/`curl`/`gradle`/`sdkmanager`.
+- **APK/AAB workflow compatibility preserved; no real `gradlew assembleDebug`/`bundleRelease` end-to-end testing has been completed.** Not claimed.
+- Real Android SDK download/`sdkmanager` on a truly fresh device: **not verified** here (logic tested; already-installed components not re-downloaded).
+- Termux `aapt2` + `android.aapt2FromMavenOverride`; aarch64 native-tool caveats possible; project wrapper handling preserved.
+- `sdkmanager` may print a deprecation notice; still works. Full testing with many real Android projects in progress.
 
 ---
 
-## Developer
+## 11. Developer and License
 
-Al Amin
+**Developer:** Al Amin · **Not an official Google product.**
 
-## License
-
-A license has not yet been selected.
-Reuse and redistribution permissions are not explicitly
-granted until a license is added.
+A license has not yet been selected. Reuse and redistribution permissions are not explicitly granted until a license is added. (`LICENSE` file empty.)
