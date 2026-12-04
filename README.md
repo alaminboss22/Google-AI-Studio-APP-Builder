@@ -16,53 +16,77 @@ Build • Sign • Verify
 
 ## About
 
-Google AI Studio APP Builder is a Termux-based Android build and
-signing toolkit designed to make Android application build tasks
-easier for users.
+An independent Termux-based command-line toolkit for Android
+application build and signing tasks.
 
-The project aims to provide a simple terminal interface with
-branded UI/UX and step-by-step build tools.
+This is not an official Google product and is not affiliated
+with or endorsed by Google.
 
-## Planned Features
+## Features
 
-- Build Android APK
-- Build Android App Bundle (AAB)
-- Sign APK using a user's own signing key
-- Verify APK signature
-- Check Android build environment
-- Simple and beginner-friendly Termux interface
+- Build Android Debug APK
+- Build Android Release AAB
+- Sign APK with your own keystore
+- Verify APK signature and certificate
+- Check build environment
+- Branded terminal menu
+- Optional Termux command shortcut
+- Copy generated files to Downloads
 
 ## Requirements
 
-- Android device
-- Termux
-- Java JDK
-- Git
-- Android SDK
-- Gradle
-- Android build tools
+- Android device with Termux
+- Bash, Java JDK and Git
+- Android SDK and Build Tools
+- Gradle or an Android project's Gradle Wrapper
 
-## Project Status
+## Installation
 
-🚧 **Currently in development**
+Clone the repository after its GitHub URL is available:
 
-The project interface and branding are being prepared.
-Build and signing features will be implemented and tested
-before the first stable release.
+    git clone YOUR_GITHUB_REPOSITORY_URL
+    cd Google-AI-Studio-APP-Builder
+    bash install.sh
 
-## Developer
+Launch directly:
 
-**Al Amin**
+    bash nova
 
-Project: Google AI Studio APP Builder
+Optional shortcut:
+
+    google-ai-studio-app-builder
+
+## Menu
+
+1. Build APK
+2. Build AAB
+3. Sign APK
+4. Verify APK Signature
+5. Check Build Environment
+0. Exit
+
+Follow the prompts shown by each tool.
 
 ## Security
 
-- Never upload private signing keys.
-- Never publish signing passwords.
+- Never commit private JKS or keystore files.
+- Never publish signing passwords or API keys.
 - Use your own Android project and signing credentials.
-- Review Firebase and API configurations before publishing.
+- Review Firebase and API configuration before publishing.
+- Keep private signing keys securely backed up.
+
+## Testing Status
+
+The scripts have passed Bash syntax checks.
+Full end-to-end testing with different Android projects
+is still in progress.
+
+## Developer
+
+Al Amin
 
 ## License
 
-License information will be added before public release.
+A license has not yet been selected.
+Reuse and redistribution permissions are not explicitly
+granted until a license is added.
