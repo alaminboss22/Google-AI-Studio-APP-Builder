@@ -1,6 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-clear
+set -u
+
+PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$PROJECT_DIR" || exit 1
 
 CYAN='\033[1;36m'
 BLUE='\033[1;34m'
@@ -9,39 +12,51 @@ GREEN='\033[1;32m'
 WHITE='\033[1;37m'
 RESET='\033[0m'
 
-echo -e "${CYAN}"
-echo "  ██████╗  █████╗ "
-echo "  ██╔════╝ ██╔══██╗"
-echo "  ██║  ███╗███████║"
-echo "  ██║   ██║██╔══██║"
-echo "  ╚██████╔╝██║  ██║"
-echo "   ╚═════╝ ╚═╝  ╚═╝"
-echo -e "${RESET}"
+while true; do
+    clear
 
-echo -e "${BLUE}====================================${RESET}"
-echo -e "${WHITE}    GOOGLE AI STUDIO APP BUILDER${RESET}"
-echo -e "${BLUE}====================================${RESET}"
-echo
-echo -e "${YELLOW}  Android Build & Signer Toolkit${RESET}"
-echo -e "${GREEN}  Developer: Al Amin${RESET}"
-echo
-echo "  [1] Build APK"
-echo "  [2] Build AAB"
-echo "  [3] Sign APK"
-echo "  [4] Verify APK Signature"
-echo "  [5] Check Build Environment"
-echo "  [0] Exit"
-echo
-echo -e "${CYAN}====================================${RESET}"
+    echo -e "${CYAN}"
+    echo "  ██████╗  █████╗ "
+    echo "  ██╔════╝ ██╔══██╗"
+    echo "  ██║  ███╗███████║"
+    echo "  ██║   ██║██╔══██║"
+    echo "  ╚██████╔╝██║  ██║"
+    echo "   ╚═════╝ ╚═╝  ╚═╝"
+    echo -e "${RESET}"
 
-read -rp "  Select option: " choice
+    echo -e "${BLUE}====================================${RESET}"
+    echo -e "${WHITE}    GOOGLE AI STUDIO APP BUILDER${RESET}"
+    echo -e "${BLUE}====================================${RESET}"
+    echo
+    echo -e "${YELLOW}  Android Build & Signer Toolkit${RESET}"
+    echo -e "${GREEN}  Developer: Al Amin${RESET}"
+    echo
+    echo "  [1] Build APK"
+    echo "  [2] Build AAB"
+    echo "  [3] Sign APK"
+    echo "  [4] Verify APK Signature"
+    echo "  [5] Check Build Environment"
+    echo "  [0] Exit"
+    echo
+    echo -e "${CYAN}====================================${RESET}"
 
-case "$choice" in
-    1) bash tools/build-apk.sh ;;
-    2) bash tools/build-aab.sh ;;
-    3) bash tools/sign-apk.sh ;;
-    4) bash tools/verify-apk.sh ;;
-    5) bash tools/check-environment.sh ;;
-    0) exit 0 ;;
-    *) echo "Invalid option." ;;
-esac
+    read -rp "  Select option: " choice || exit 0
+
+    case "$choice" in
+        1) bash tools/build-apk.sh ;;
+        2) bash tools/build-aab.sh ;;
+        3) bash tools/sign-apk.sh ;;
+        4) bash tools/verify-apk.sh ;;
+        5) bash tools/check-environment.sh ;;
+        0)
+            echo "Goodbye!"
+            exit 0
+            ;;
+        *)
+            echo "Invalid option."
+            ;;
+    esac
+
+    echo
+    read -rp "Press Enter to return to menu..." || exit 0
+done
