@@ -1,0 +1,28 @@
+# Android / Gradle generated files
+.gradle/
+.kotlin/
+build/
+**/build/
+.cxx/
+.externalNativeBuild/
+
+# Local configuration and secrets
+local.properties
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
+*.key
+secrets/
+credentials/
+
+# IDE and OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
