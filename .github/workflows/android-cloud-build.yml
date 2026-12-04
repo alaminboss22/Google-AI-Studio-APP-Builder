@@ -1,0 +1,81 @@
+name: Build Android APK or AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      android_repository:
+        description: "Android app repository (owner/repo)"
+        required: true
+        type: string
+      branch:
+        description: "Branch or tag of the Android app"
+        required: true
+        default: "main"
+        type: string
+      build_type:
+        description: "What to build"
+        required: true
+        type: choice
+        options:
+          - assembleDebug
+          - assembleRelease
+          - bundleRelease
+        default: assembleDebug
+
+permissions:
+  contents: read
+
+jobs:
+  android-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Android app source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.android_repository }}
+          ref: ${{ inputs.branch }}
+          path: android-app
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK or AAB
+        working-directory: android-app
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+        run: |
+          if [ ! -f gradlew ]; then
+            echo "::error::The selected repository does not contain a Gradle wrapper (gradlew)."
+            exit 1
+          fi
+
+          chmod +x gradlew
+
+          case "$BUILD_TYPE" in
+            assembleDebug|assembleRelease|bundleRelease)
+              ./gradlew --no-daemon --stacktrace "$BUILD_TYPE"
+              ;;
+            *)
+              echo "::error::Unsupported build task."
+              exit 1
+              ;;
+          esac
+
+      - name: Upload APK and AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-Build-Files
+          path: |
+            android-app/**/build/outputs/**/*.apk
+            android-app/**/build/outputs/**/*.aab
+          if-no-files-found: error
+          retention-days: 7
