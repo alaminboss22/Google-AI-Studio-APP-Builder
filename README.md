@@ -44,7 +44,7 @@ with or endorsed by Google.
 
 Clone the repository after its GitHub URL is available:
 
-    git clone YOUR_GITHUB_REPOSITORY_URL
+    git clone https://github.com/alaminboss22/Google-AI-Studio-APP-Builder.git
     cd Google-AI-Studio-APP-Builder
     bash install.sh
 
